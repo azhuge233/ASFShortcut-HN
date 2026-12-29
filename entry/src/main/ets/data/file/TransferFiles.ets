@@ -34,14 +34,14 @@ class TransferFiles {
                 let jsonFile: fs.File | null = null;
 
                 try {
-                    jsonFile = fs.openSync(savePath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
-                    let writeLen = fs.writeSync(jsonFile.fd, json);
+                    jsonFile = await fs.open(savePath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
+                    const writeLen: number = await fs.write(jsonFile.fd, json);
                     Logger.debug(LOG_TAG, `配置文件已保存, 路径: ${jsonFile.path}, 写入长度: ${writeLen}`);
                     return true;
                 } finally {
                     if (jsonFile) {
                         try {
-                            fs.closeSync(jsonFile);
+                            await fs.close(jsonFile);
                         } catch (closeErr) {
                             Logger.error(LOG_TAG, `关闭导出文件失败, ${closeErr}`);
                         }
